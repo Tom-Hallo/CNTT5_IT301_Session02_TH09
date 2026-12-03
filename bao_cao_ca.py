@@ -64,6 +64,18 @@ def _parse_int_strict(value):
     raise ValueError
 
 
+def next_code(orders):
+    """Sinh mã đơn tiếp theo theo dạng TCHxxxx từ cuối sổ đơn; sổ rỗng trả về TCH0001."""
+    if not orders:
+        return "TCH0001"
+
+    last_code = orders[-1][0]
+    if isinstance(last_code, str) and last_code.startswith("TCH") and last_code[3:].isdigit():
+        return f"TCH{int(last_code[3:]) + 1:04d}"
+
+    return f"TCH{len(orders) + 1:04d}"
+
+
 def add_order(orders, drink_index, qty):
     """Thêm đơn mới [mã đơn, tên món, số ly] vào cuối orders; báo ValueError nếu sai món hoặc số ly."""
     try:
@@ -82,13 +94,7 @@ def add_order(orders, drink_index, qty):
     if parsed_qty < 1 or parsed_qty > 20:
         raise ValueError("Số ly phải là số nguyên từ 1 đến 20")
 
-    next_num = len(orders) + 1
-    if orders:
-        last_code = orders[-1][0]
-        if isinstance(last_code, str) and last_code.startswith("TCH") and last_code[3:].isdigit():
-            next_num = int(last_code[3:]) + 1
-
-    code = f"TCH{next_num:04d}"
+    code = next_code(orders)
     new_order = [code, DRINKS[parsed_drink - 1], parsed_qty]
     orders.append(new_order)
     return new_order
